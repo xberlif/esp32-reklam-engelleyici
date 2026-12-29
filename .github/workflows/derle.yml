@@ -1,0 +1,78 @@
+name: Derle ve sına
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sinama:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Çekirdek, bellek denetimiyle
+        working-directory: sinama
+        run: |
+          curl -fsSL --retry 3 -o liste.txt https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/light-onlydomains.txt
+          g++ -std=gnu++17 -Wall -Wextra -Werror -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -o /tmp/sina sina.cpp
+          /tmp/sina liste.txt
+          g++ -std=gnu++17 -Wall -Wextra -Werror -O1 -o /tmp/sunucu sunucu.cpp
+  derle:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { ad: esp32, ek: "" }
+          - { ad: esp32c3, ek: ",CDCOnBoot=cdc" }
+          - { ad: esp32s3, ek: "" }
+    env:
+      ARDUINO_BOARD_MANAGER_ADDITIONAL_URLS: https://espressif.github.io/arduino-esp32/package_esp32_index.json
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - name: ESP32 paketi
+        run: arduino-cli core update-index && arduino-cli core install esp32:esp32@4.0.0
+      - name: Derle
+        run: arduino-cli compile -b "esp32:esp32:${{ matrix.ad }}:PartitionScheme=min_spiffs${{ matrix.ek }}" --warnings default --output-dir cikti reklam-engelleyici
+      - name: Boyu denetle ve parçaları topla
+        run: |
+          boy=$(stat -c %s cikti/reklam-engelleyici.ino.bin)
+          echo "Program $boy bayt, yer 1441792"
+          [ "$boy" -le 1441792 ]
+          mkdir -p site/${{ matrix.ad }}
+          cp cikti/reklam-engelleyici.ino.bootloader.bin site/${{ matrix.ad }}/bootloader.bin
+          cp cikti/reklam-engelleyici.ino.partitions.bin site/${{ matrix.ad }}/partitions.bin
+          cp cikti/reklam-engelleyici.ino.bin site/${{ matrix.ad }}/reklam-engelleyici.bin
+          cp "$(find ~/.arduino15/packages/esp32/hardware -name boot_app0.bin | head -1)" site/${{ matrix.ad }}/boot_app0.bin
+      - uses: actions/upload-artifact@v4
+        with: { name: "${{ matrix.ad }}", path: site }
+  yayinla:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && !github.event.repository.private
+    needs: [sinama, derle]
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+      contents: read
+    environment:
+      name: github-pages
+      url: ${{ steps.p.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: site, merge-multiple: true }
+      - name: Kurulum sayfası
+        run: |
+          cp kurulum/index.html site/
+          python3 - <<'PY'
+          import json, re
+          s = re.search(r'#define SURUM "([\d.]+)"', open("reklam-engelleyici/reklam-engelleyici.ino").read())[1]
+          b = [{"chipFamily": a, "parts": [{"path": f"{k}/{d}", "offset": y} for d, y in (("bootloader.bin", o), ("partitions.bin", 0x8000), ("boot_app0.bin", 0xE000), ("reklam-engelleyici.bin", 0x10000))]}
+               for k, a, o in (("esp32", "ESP32", 0x1000), ("esp32c3", "ESP32-C3", 0), ("esp32s3", "ESP32-S3", 0))]
+          json.dump({"name": "ESP32 reklam engelleyici", "version": s, "new_install_prompt_erase": True, "builds": b}, open("site/manifest.json", "w"), ensure_ascii=False)
+          PY
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+      - id: p
+        uses: actions/deploy-pages@v4

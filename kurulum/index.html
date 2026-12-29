@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ESP32 reklam engelleyici: tarayıcıdan kurulum</title>
+<meta name="description" content="ESP32 kartını USB ile takın, tek düğmeyle evdeki reklamları engelleyen cihaza dönüştürün.">
+<script type="module" src="https://unpkg.com/esp-web-tools@10.5.2/dist/web/install-button.js?module"></script>
+<style>:root{color-scheme:light dark;--y:#16202e;--z:#f5f7fa;--s:#5b6878;--a:#0b5ed7;--k:#fff}@media(prefers-color-scheme:dark){:root{--y:#e8edf3;--z:#10161e;--s:#9aa7b6;--a:#6ba6ff;--k:#10161e}}
+body{margin:0;background:var(--z);color:var(--y);font:17px/1.6 system-ui,sans-serif}main{max-width:640px;margin:auto;padding:32px 20px}h1{font-size:28px;line-height:1.25}a{color:var(--a)}li{margin:8px 0}.s{color:var(--s);font-size:15px}
+button{padding:14px 28px;border:0;border-radius:10px;background:var(--a);color:var(--k);font:inherit;font-weight:700;cursor:pointer}</style></head><body><main>
+<h1>ESP32 reklam engelleyici</h1>
+<p>Kartınızı USB ile bu bilgisayara takın ve düğmeye basın. Açılan pencerede kartın portunu seçin.</p>
+<esp-web-install-button manifest="manifest.json"><button slot="activate">Kur</button><p slot="unsupported"><b>Bu tarayıcı desteklemiyor.</b> Bilgisayarda Chrome ya da Edge ile açın.</p><p slot="not-allowed">Bu sayfa yalnızca https ile çalışır.</p></esp-web-install-button>
+<p class="s">ESP32, ESP32-C3 ve ESP32-S3 kartlar için. Kart görünmüyorsa BOOT düğmesini basılı tutarak USB'yi takın.</p>
+<h2>Sonra</h2><ol><li>Telefonda <b>Reklam-Engelleyici</b> Wi-Fi ağına bağlanın.</li><li>Ev ağınızı ve panel parolanızı girin.</li><li>Ev ağınıza dönüp <b>http://reklam.local</b> adresini açın.</li></ol>
+<p><a href="https://github.com/xberlif/esp32-reklam-engelleyici#kurulum">Kurulumun tamamı ve modem ayarı</a></p>
+<p class="s">Yazılım gerçek kartta henüz denenmedi. Karttaki eski program silinir.</p></main></body></html>
