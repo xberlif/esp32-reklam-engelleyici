@@ -143,7 +143,7 @@ static void bozukPaketler() {                    // rastgele bozulmuş paketler 
     if (r() % 3 == 0) for (int k = r() % 4; k-- > 0;) q[r() % q.size()] = r();
     if (r() % 5 == 0) q.resize(r() % (q.size() + 1));
     std::vector<uint8_t> tam(q.begin(), q.end());
-    s.istek({r() % 5, uint16_t(r())}, tam.data(), tam.size(), i);
+    s.istek({uint32_t(r() % 5), uint16_t(r())}, tam.data(), tam.size(), i);
     if (d.yuk.size() > oncekiYuk) {
       auto c = cevapYap(d.yuk.back(), r() % 500, r() % 4 ? 0 : 3);
       if (r() % 2) for (int k = r() % 5; k-- > 0;) c[r() % c.size()] = r();
